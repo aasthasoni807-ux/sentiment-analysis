@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AuraSentiment - A premium, interactive, real-time client-side sentiment analysis tool featuring expressive avatar reactions and statistical breakdowns.">
+  <meta name="keywords" content="sentiment analysis, NLP, client-side, text analysis, interactive web app, glassmorphism">
+  <title>AuraSentiment — Real-time Sentiment Analyzer</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Background Glows -->
+  <div class="blob-glow blob-1"></div>
+  <div class="blob-glow blob-2"></div>
+  
+  <header class="header">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <i data-lucide="brain-circuit"></i>
+      </div>
+      <h1>Aura<span>Sentiment</span></h1>
+      <span id="api-status-badge" class="badge-status offline" title="API server connectivity state">
+        <span class="dot-status"></span> Lexicon Mode
+      </span>
+    </div>
+    
+    <div class="header-controls">
+      <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme">
+        <i data-lucide="sun" class="sun-icon"></i>
+        <i data-lucide="moon" class="moon-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Left Column: Input & Controls -->
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i data-lucide="text-quote"></i>
+          <h2>Input Analyzer</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <input type="file" id="file-upload" accept=".txt,.md,.html,.css,.js,.json,.log" style="display: none;">
+          <button id="btn-upload" class="btn-template" style="padding: 0.35rem 0.75rem;" title="Upload Text File">
+            <i data-lucide="file-up" style="width: 0.9rem; height: 0.9rem;"></i> Import File
+          </button>
+          <div class="char-indicator" id="word-count-badge">0 words</div>
+        </div>
+      </div>
+      
+      <div class="textarea-wrapper">
+        <textarea id="text-input" placeholder="Type or paste some text here to analyze its emotional tone..." autofocus></textarea>
+        
+        <div class="analysis-indicators">
+          <span class="indicator-item" id="typing-status">
+            <span class="dot"></span> Ready
+          </span>
+        </div>
+      </div>
+      
+      <div class="quick-templates">
+        <h3>Quick Test Templates:</h3>
+        <div class="template-buttons">
+          <button class="btn-template" data-text="Absolutely thrilled with this! The interface is incredibly sleek, the performance is lightning fast, and customer support was remarkably helpful. Highly recommended!">
+            <i data-lucide="smile" class="text-success"></i> Highly Positive
+          </button>
+          <button class="btn-template" data-text="This is an okay product. It works as described, but it's nothing special. The setup was slightly annoying, but overall it gets the job done adequately.">
+            <i data-lucide="meh" class="text-warning"></i> Neutral
+          </button>
+          <button class="btn-template" data-text="I am extremely disappointed. The service was terrible, the app crashed constantly, and nobody responded to my support emails. Don't waste your time or money!">
+            <i data-lucide="frown" class="text-danger"></i> Highly Negative
+          </button>
+          <button class="btn-template" data-text="The food wasn't bad, but it wasn't amazing either. The service was quite slow, yet the waiter was super friendly. I might return, but I am not in a hurry.">
+            <i data-lucide="arrow-left-right" class="text-info"></i> Mixed Sentiment
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Visual Dashboard -->
+    <section class="panel dashboard-panel">
+      <!-- Avatar Section -->
+      <div class="avatar-card">
+        <div class="avatar-glow" id="avatar-glow"></div>
+        <div class="avatar-container">
+          <svg id="avatar-svg" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="face-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFDD4A" id="grad-start" />
+                <stop offset="100%" stop-color="#FFC000" id="grad-end" />
+              </linearGradient>
+            </defs>
+            <!-- Face Base -->
+            <circle cx="50" cy="50" r="45" fill="url(#face-grad)" stroke="rgba(0,0,0,0.15)" stroke-width="1.5" id="avatar-base"/>
+            
+            <!-- Blush effects -->
+            <ellipse cx="25" cy="55" rx="6" ry="3" fill="#ff7f7f" opacity="0.3" id="blush-left" />
+            <ellipse cx="75" cy="55" rx="6" ry="3" fill="#ff7f7f" opacity="0.3" id="blush-right" />
+            
+            <!-- Eyes Group -->
+            <g id="eyes">
+              <!-- Left Eye -->
+              <circle cx="34" cy="45" r="4" fill="#1e293b" id="eye-l"/>
+              <!-- Right Eye -->
+              <circle cx="66" cy="45" r="4" fill="#1e293b" id="eye-r"/>
+            </g>
+            
+            <!-- Eyebrows -->
+            <path d="M 26 36 C 30 34, 38 34, 42 36" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none" id="eyebrow-l"/>
+            <path d="M 58 36 C 62 34, 70 34, 74 36" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none" id="eyebrow-r"/>
+            
+            <!-- Mouth -->
+            <path d="M 35 62 Q 50 62 65 62" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" id="avatar-mouth"/>
+          </svg>
+        </div>
+        <div class="sentiment-summary">
+          <span class="badge" id="sentiment-label">Awaiting Input</span>
+          <h2 class="score-display"><span id="sentiment-percentage">0</span>% <small>Score</small></h2>
+        </div>
+      </div>
+
+      <!-- Gauges & Detailed metrics -->
+      <div class="metrics-grid">
+        <!-- Sentiment Gauge -->
+        <div class="metric-card card-gauge">
+          <h3>Sentiment Gauge</h3>
+          <div class="gauge-container">
+            <svg class="gauge-svg" viewBox="0 0 100 50">
+              <path class="gauge-bg" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke-width="8" stroke-linecap="round"/>
+              <path class="gauge-fill" id="gauge-fill-path" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-marker" id="gauge-needle"></div>
+            <div class="gauge-labels">
+              <span>Negative</span>
+              <span>Neutral</span>
+              <span>Positive</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown percentages -->
+        <div class="metric-card card-breakdown">
+          <h3>Emotion Distribution</h3>
+          <div class="distribution-bar">
+            <div class="dist-segment positive" id="dist-pos" style="width: 33%"></div>
+            <div class="dist-segment neutral" id="dist-neu" style="width: 34%"></div>
+            <div class="dist-segment negative" id="dist-neg" style="width: 33%"></div>
+          </div>
+          <div class="distribution-legend">
+            <span class="legend-item"><span class="dot pos-dot"></span> Positive: <strong id="legend-pos-val">0%</strong></span>
+            <span class="legend-item"><span class="dot neu-dot"></span> Neutral: <strong id="legend-neu-val">100%</strong></span>
+            <span class="legend-item"><span class="dot neg-dot"></span> Negative: <strong id="legend-neg-val">0%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word Analysis & text metrics -->
+      <div class="dashboard-footer-grid">
+        <div class="metric-card word-list-card">
+          <h3>Significant Emotion Words</h3>
+          <div class="word-list-container">
+            <div id="empty-words" class="empty-state">
+              <i data-lucide="sparkles"></i>
+              <p>Type above to see emotional keyword breakdown.</p>
+            </div>
+            <div id="word-chips" class="word-chips hidden"></div>
+          </div>
+        </div>
+
+        <div class="metric-card text-details-card">
+          <h3>Detailed Metrics</h3>
+          <div class="stats-list">
+            <div class="stat-row">
+              <span><i data-lucide="case-sensitive"></i> Characters</span>
+              <strong id="stat-chars">0</strong>
+            </div>
+            <div class="stat-row">
+              <span><i data-lucide="book-open"></i> Est. Reading Time</span>
+              <strong id="stat-read-time">0s</strong>
+            </div>
+            <div class="stat-row">
+              <span><i data-lucide="shield-alert"></i> Subjectivity</span>
+              <strong id="stat-subjectivity">0%</strong>
+            </div>
+            <div class="stat-row">
+              <span><i data-lucide="scale"></i> Key Valence</span>
+              <strong id="stat-valence">0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>AuraSentiment &copy; 2026. Built with high-fidelity native HTML/CSS/JS.</p>
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
